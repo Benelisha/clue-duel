@@ -1,0 +1,296 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at top, #293338, #0c1014 78%);
+  color: #f6edd8;
+  font:
+    16px/1.42 -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+}
+main {
+  width: min(100%, 650px);
+  margin: auto;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #141b20;
+  padding: 0 clamp(12px, 4vw, 26px);
+  box-shadow: 0 0 65px #0005;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  padding: 0;
+  font-weight: 600;
+}
+button:hover {
+  filter: brightness(1.19);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+header,
+.strip,
+form,
+.chips,
+.them,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+header {
+  padding: 18px 0 12px;
+  border-bottom: 1px solid #434342;
+}
+h1,
+h2 {
+  font:
+    bold clamp(29px, 6vw, 40px)/1.1 Georgia,
+    serif;
+  letter-spacing: -1px;
+  margin: 4px 0;
+}
+small,
+.strip,
+aside strong {
+  font: bold 10px/1.5 monospace;
+  letter-spacing: 1.45px;
+  color: #e5b873;
+}
+.paper,
+.chips button {
+  font-size: 13px;
+  color: #e6d5b9;
+  border: 1px solid #61594c;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+.strip {
+  padding: 12px 0;
+  color: #afbcbf;
+}
+.strip button {
+  color: #ff9988;
+  font: 600 15px sans-serif;
+}
+nav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #354045;
+}
+nav button {
+  border: 1px solid #374149;
+  border-radius: 10px;
+  background: #20292f;
+  padding: 6px 4px 8px;
+}
+nav img {
+  width: 100%;
+  max-height: 112px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 37%;
+  border-radius: 6px;
+  display: block;
+  margin-bottom: 5px;
+}
+nav small {
+  display: block;
+  letter-spacing: 0;
+  font: 12px sans-serif;
+  color: #c2c7c7;
+}
+[aria-pressed="true"] {
+  border-color: #ecc27e;
+  background: #39322a;
+  color: #f9ce84;
+}
+.chat {
+  flex: 1;
+  overflow: auto;
+  padding: 16px 0;
+  scrollbar-width: thin;
+  min-height: 0;
+}
+aside {
+  background: #ede0c4;
+  color: #322d25;
+  font:
+    17px/1.44 Georgia,
+    serif;
+  padding: 16px 19px;
+  margin: 0 0 20px;
+  border-left: 5px solid #ac5940;
+  border-radius: 3px;
+}
+aside strong {
+  display: block;
+  color: #88412e;
+  margin-bottom: 6px;
+}
+.them {
+  justify-content: flex-start;
+  align-items: start;
+  gap: 9px;
+}
+.them img,
+.line img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+article,
+.me {
+  padding: 11px 15px;
+  max-width: 81%;
+  background: #253139;
+  border-radius: 2px 15px 15px;
+  overflow-wrap: anywhere;
+}
+article b {
+  display: block;
+  color: #eac17d;
+  font-size: 13px;
+  margin-bottom: 3px;
+}
+.me {
+  margin: 14px 0 14px auto;
+  width: fit-content;
+  background: #315650;
+  border-radius: 15px 2px 15px 15px;
+}
+footer {
+  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+}
+.chips {
+  gap: 6px;
+  justify-content: flex-start;
+  margin-bottom: 10px;
+}
+.chips button {
+  font-size: clamp(11px, 3vw, 13px);
+  padding: 7px 9px;
+}
+form {
+  background: #212b32;
+  border: 1px solid #59636a;
+  border-radius: 14px;
+  padding: 8px;
+  gap: 8px;
+}
+input {
+  flex: 1;
+  padding: 6px;
+  outline: none;
+}
+form:focus-within {
+  border-color: #ebbd79;
+}
+input::placeholder,
+form small {
+  color: #b5bec3;
+  letter-spacing: 0;
+}
+form button,
+.gold {
+  background: #efc27c;
+  color: #1a1e22;
+  border-radius: 10px;
+}
+form button {
+  font-size: 24px;
+  width: 40px;
+  height: 40px;
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  background: #080b0edf;
+  display: grid;
+  place-items: center;
+  padding: 15px;
+  z-index: 2;
+}
+[role="dialog"] {
+  background: #20292f;
+  padding: 25px;
+  border: 1px solid #827052;
+  border-radius: 14px;
+  max-width: 420px;
+  width: 100%;
+  max-height: 95dvh;
+  overflow: auto;
+  text-align: center;
+}
+[role="dialog"] > img {
+  width: 120px;
+  border-radius: 60px;
+  margin: 10px;
+}
+.line {
+  justify-content: flex-start;
+  gap: 15px;
+  padding: 7px;
+  width: 100%;
+  border: 1px solid #756955;
+  border-radius: 10px;
+  margin: 10px 0;
+}
+.gold {
+  padding: 14px;
+  width: 100%;
+  margin: 10px 0;
+}
+@media (max-width: 480px) {
+  nav {
+    gap: 5px;
+  }
+  nav small {
+    font-size: 10px;
+  }
+  nav b {
+    font-size: 14px;
+  }
+  aside {
+    font-size: 16px;
+    padding: 13px;
+  }
+  .chips button {
+    flex: 1;
+    padding: 7px 2px;
+  }
+  header {
+    padding-top: 12px;
+  }
+}
+@media (max-height: 690px) {
+  nav img {
+    height: 45px;
+    width: 45px;
+    border-radius: 50%;
+    margin: auto;
+  }
+  header,
+  .strip,
+  nav {
+    padding: 5px 0;
+  }
+  h1 {
+    font-size: 24px;
+  }
+}

@@ -5,5 +5,5 @@
     "lib": ["DOM", "ES2022"],
     "resolveJsonModule": true
   },
-  "include": ["index.tsx", "app/**/*.ts", "app/**/*.tsx"]
+  "include": ["style.d.ts", "index.tsx", "app/**/*.ts", "app/**/*.tsx"]
 }

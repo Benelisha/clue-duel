@@ -1,29 +1,27 @@
-import { deck, match, guess } from "./game.ts";
+import { build, answer, cast } from "./game.ts";
 import assert from "node:assert/strict";
-for (const card of deck) {
-  for (const word of [card.name, ...card.aliases])
-    assert.equal(match(" THE " + word.toUpperCase() + "!"), card.name);
-  const used = [];
-  for (let i = 1; i <= 4; i++) {
-    const clues = card.clues.slice(0, i);
-    const choice = guess(clues, used);
-    assert(!used.includes(choice));
-    assert.deepEqual(
-      deck.find((c) => c.name === choice).clues.slice(0, i),
-      clues,
+const solves = [
+  [3, "What does the negative show?"],
+  [2, "What did you see in the mirror?"],
+  [0, "What were his last words?"],
+  [2, "What did the camera catch?"],
+];
+for (let k = 0; k < 4; k++) {
+  const g = build(k);
+  for (let i = 0; i < 4; i++) {
+    const [where, saw, detail] = g.people[i].lines;
+    assert.equal(answer(g, i, "Where were you?"), where);
+    assert.equal(answer(g, i, "What did you see?"), saw);
+    assert.notEqual(answer(g, i, "Tell me more", saw), detail);
+    assert.equal(answer(g, i, "Why hate Hector?"), cast[i].motive);
+    assert.equal(answer(g, i, "Are you the killer?"), cast[i].deny);
+    assert.equal(
+      answer(g, i, "What did you see?"),
+      answer(build(k), i, "What did you see?"),
     );
-    if (i === 4) assert.equal(choice, card.name);
-    if (choice !== card.name) used.push(choice);
   }
+  const [i, q] = solves[k];
+  assert.equal(answer(g, i, q), g.people[i].lines[2]);
+  assert.ok(answer(g, i, q).includes(cast[k].n));
 }
-console.log(deck.length, "cards passed");
-import { ask } from "./game.ts";
-for (const secret of deck) {
-  let pool = deck;
-  for (let turn = 1; ; turn++) {
-    assert(turn <= 7);
-    const q = ask(pool);
-    if (q.name === secret.name) break;
-    pool = q.yes.includes(secret) ? q.yes : q.no;
-  }
-}
+console.log("16 interview scripts and four decisive questions passed");

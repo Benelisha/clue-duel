@@ -1,176 +1,326 @@
-export type Card = { name: string; aliases: string[]; clues: string[] };
-export const deck: Card[] = [];
-function group(first: string, second: string, pairs: string[][]) {
-  for (const [third, ...items] of pairs)
-    for (const item of items) {
-      const [names, last] = item.split("|");
-      const [name, ...aliases] = names.split("/");
-      deck.push({ name, aliases, clues: [first, second, third, last] });
-    }
-}
-const animal = "I’m an animal.";
-group(animal, "I spend much of my life in the ocean.", [
+export const cast = [
+  {
+    n: "Mabel",
+    job: "Pastry chef",
+    intro: "Mind the custard, love. I’ve already lost one judge in it.",
+    motive:
+      "Hector called my soufflé a bungalow. Tomorrow he was printing my secret recipe. It starts with “open packet”.",
+    secret: "The missing rum? In the trifle. The other bottle? In the chef.",
+    deny: "If I wanted Hector dead, love, I’d have offered seconds.",
+    odd: "Can’t help you there, sugar. Try me on the cake trolley or the judges’ table.",
+  },
+  {
+    n: "Basil",
+    job: "Illusionist",
+    intro:
+      "Behold! A room full of suspects and precisely one underpaid magician.",
+    motive:
+      "Hector had photographs of my trapdoor. A career in ruins, for the price of a glossy eight by ten.",
+    secret:
+      "My rabbit resigned in March. The ears in my hat belong to a very patient turnip.",
+    deny: "I make volunteers disappear. Returning them is in my contract.",
+    odd: "Beyond my repertoire, alas. Ask about the blackout or the stage mirror.",
+  },
+  {
+    n: "Dot",
+    job: "Bird trainer",
+    intro:
+      "Quietly, please. Pickles repeats everything. Especially things said by sailors.",
+    motive:
+      "Hector disqualified Pickles for lip-syncing. He’s a canary. Whose lips, exactly?",
+    secret:
+      "Fine. I whistle the high notes. Pickles does his own choreography.",
+    deny: "No. And before you ask, Pickles couldn’t lift a teaspoon.",
+    odd: "Nothing on that perch. Ask what Pickles heard or what I saw from the balcony.",
+  },
+  {
+    n: "Pip",
+    job: "Bellhop",
+    intro:
+      "Evening, detective. Luggage, gossip, traumatic memories? All included.",
+    motive:
+      "Hector caught me charging guests for the sea view. We’re in Leeds. He wanted me fired.",
+    secret:
+      "I rent the honeymoon suite to a chess club. They bring their own mates.",
+    deny: "No, sir. Murder’s above my pay grade. So is carrying a piano, apparently.",
+    odd: "No record of that, sorry. I can check the service door or my camera.",
+  },
+];
+export const brief =
+  "At 9 sharp, the lights went out at the Grand Plume talent final. Six seconds later, judge Hector Crumb lay dead at his table. Someone had struck him with the solid brass Golden Duck. Four others were in the room. One accusation.";
+// Each case is ordered by speaker. The third line is available only on a specific follow-up topic.
+type Part = [string, string, string];
+const scripts: Part[][] = [
   [
-    "I breathe air through a blowhole.",
-    "Dolphin|I whistle and often ride the bow waves of boats.",
-    "Blue whale/whale|I’m the largest animal on Earth.",
+    [
+      "In the pantry whipping cream, start to finish. Six seconds is a lifetime in dairy.",
+      "The duck? Clean as a whistle. Well, except for a little pink icing under its left wing.",
+      "I put the duck on display before dinner, love. I’d remember a mark on it. Especially one underneath.",
+    ],
+    [
+      "On stage. My illuminated cuffs were performing a rather beautiful solo.",
+      "The stage mirror caught a white blur gliding toward Hector. A ghost with excellent posture.",
+      "In the mirror, a tall white hat bent over the judge. Both luminous cuffs were still in frame. Mine, naturally.",
+    ],
+    [
+      "Balcony rail. Pickles had a splendid view. I had his backside.",
+      "Heard a little squeak, a thump and a squeak going back. Not bird work.",
+      "Pickles copied a squeaky wheel. Same B flat as the chef’s cake trolley. Dreadful pitch.",
+    ],
+    [
+      "By the service door, taking the official photo. Apparently that’s my job now.",
+      "My flash went off halfway through. There’s something odd on the negative.",
+      "Zoom in on the negative. Mabel’s red glasses, her hands on the duck, Hector still upright. That’s a very expensive print.",
+    ],
   ],
   [
-    "I have no bones.",
-    "Octopus|I have eight arms lined with suckers.",
-    "Jellyfish|My bell pulses and my tentacles sting.",
-  ],
-]);
-group(animal, "I’m a mammal that lives on land.", [
-  [
-    "I’m a big cat.",
-    "Tiger|My orange coat has black stripes.",
-    "Lion|The males of my species often grow a mane.",
-  ],
-  [
-    "I carry my young in a pouch.",
-    "Kangaroo|I hop on two powerful hind legs.",
-    "Koala|I sleep in trees and eat eucalyptus leaves.",
-  ],
-]);
-const place = "I’m a city.";
-group(place, "I’m a European capital.", [
-  [
-    "My landmarks include a famous arch.",
-    "Paris|The Eiffel Tower stands beside my river.",
-    "Rome|Gladiators once fought in my Colosseum.",
+    [
+      "At the trolley. I was piping a swan. It’s a worm now.",
+      "Two pretty little lights stayed on stage. Funny how neither moved an inch.",
+      "The glowing cuffs were pinned to the curtain, love. I took them down myself. No arms attached.",
+    ],
+    [
+      "Centre stage! My glowing cuffs were visible throughout. Ask anyone with eyes.",
+      "The mirror? A modest accessory. Certainly no shortcut to the judges’ table.",
+      "Yes, it swivels. No, the purple silk caught in the hinge isn’t necessarily from my sleeve.",
+    ],
+    [
+      "Balcony. Counting feathers. We’re down one since the fan incident.",
+      "There was a flash in that enormous mirror. For once I saw more than my own hat.",
+      "In the mirror I saw Basil swing the duck at Hector. His cuffs were on stage. The rest of him wasn’t.",
+    ],
+    [
+      "At the door. No one came through. Not even the wind, which usually tips.",
+      "There’s a streak of purple on the judge’s chair. Could be jam.",
+      "Silk thread on the chair matches a tear in Basil’s jacket. Jam would’ve been easier to invoice.",
+    ],
   ],
   [
-    "I’m on an island in the North Atlantic.",
-    "London|Big Ben rings beside my river.",
-    "Dublin|I’m the capital of Ireland.",
-  ],
-]);
-group(place, "I’m in the Americas.", [
-  [
-    "I’m in Brazil.",
-    "Recife|I’m the capital of Pernambuco.",
-    "Rio de Janeiro/Rio|Copacabana is one of my beaches.",
-  ],
-  [
-    "I’m in the United States.",
-    "New York/New York City/NYC|I’m known as the Big Apple.",
-    "San Francisco/SF|My Golden Gate Bridge is painted orange.",
-  ],
-]);
-const object = "I’m something people make.";
-group(object, "I’m used to make music.", [
-  [
-    "I have strings.",
-    "Guitar|I usually have six strings and frets.",
-    "Violin|I rest under your chin as you draw a bow.",
+    [
+      "Beside Hector with the cake trolley. Close enough to hear the last thing he said.",
+      "He said something about a whistle. Then my sponge got a terrible fright.",
+      "His exact last words? “Dot, put that duck down.” Then the crunch. I dropped my piping bag.",
+    ],
+    [
+      "On stage, sawing my assistant in half. A solo act since the divorce.",
+      "Something green swept down the little balcony steps just before darkness.",
+      "The mirror showed a green beret at table height. Rather low for someone claiming to be upstairs.",
+    ],
+    [
+      "On the balcony. Never moved. You could hear Pickles singing up there, surely.",
+      "Green feather by the duck? Feathers travel. That’s a bird’s entire business model.",
+      "Yes, that whistle was a recording. For vocal rest. I was right next to the cage. Obviously.",
+    ],
+    [
+      "Service door. Watching the balcony, actually. Guests keep dropping forks.",
+      "The song upstairs skipped. Twice. That bird needs a mechanic.",
+      "A little gramophone behind the cage played the same four notes. The balcony was empty in my photo.",
+    ],
   ],
   [
-    "You blow air into me.",
-    "Trumpet|I have three piston valves and a flared brass bell.",
-    "Flute|You hold me sideways and blow across a hole.",
+    [
+      "By the cake trolley. I had to fish a button out of my buttercream.",
+      "Someone brushed past my trolley on the way back to the door. Smelled like shoe polish.",
+      "The button in my icing has the hotel crest. Pip’s jacket is one short. I checked before washing up.",
+    ],
+    [
+      "Stage left. I was preparing to levitate an unpaid bill.",
+      "My mirror caught a glint of brass. Two sorts, actually.",
+      "The mirror showed a row of uniform buttons moving away from Hector. One bounced into the cake.",
+    ],
+    [
+      "On the balcony. Pickles was watching the bellhop’s little camera.",
+      "Flash went off all by itself. Clever gadget. Shame about what it caught.",
+      "Look at the timed photo. Pip’s got the duck above Hector’s head. Both his hands are busy. Who took it?",
+    ],
+    [
+      "By the service door taking the picture. Can’t be in two places, can I?",
+      "The camera stays on its tripod. I had my finger on the shutter the whole time.",
+      "Self-timer? Broken for months, sir. That ticking was probably a very small guest.",
+    ],
   ],
-]);
-group(object, "I’m a way to get around.", [
+];
+const leads = [
+  /icing|wing|pantry|frosting|buttercream|button|last words|what did (he|hector|crumb|the judge) say|whistle|cuff|light|glow/,
+  /mirror|reflection|silk|hinge|shortcut|glass|button/,
+  /pickles|heard|sound|wheel|squeak|noise|mirror|reflection|record|whistl|song|camera|photo|picture|timer/,
+  /camera|negative|photo|picture|film|flash|zoom|thread|silk|purple|jam|song|gramophone|record|timer|shutter/,
+];
+const keys = [
   [
-    "I usually have two wheels.",
-    "Bicycle/bike|You turn my pedals with your feet.",
-    "Motorcycle/motorbike|I have an engine and a twist throttle.",
+    /icing|wing|pantry|frosting/,
+    /mirror|reflection/,
+    /wheel|squeak|pickles|sound/,
+    /negative|photo|picture|film|camera|zoom/,
   ],
   [
-    "I travel through the air.",
-    "Helicopter/chopper|My spinning rotor lets me hover.",
-    "Hot air balloon/balloon|A burner lifts my basket into the sky.",
-  ],
-]);
-const food = "I’m something you can eat.";
-group(food, "I’m a fruit.", [
-  [
-    "I have a single large stone.",
-    "Avocado|Mash my green flesh to make guacamole.",
-    "Peach|I have fuzzy skin and sweet juicy flesh.",
+    /cuff|glow|light/,
+    /mirror|silk|hinge|shortcut/,
+    /mirror|reflection/,
+    /thread|silk|purple|jam/,
   ],
   [
-    "I’m a citrus fruit.",
-    "Lemon|I’m sour and bright yellow.",
-    "Orange|I share my name with a color between red and yellow.",
-  ],
-]);
-group(food, "I’m a prepared dish.", [
-  [
-    "I’m associated with Italy.",
-    "Pizza|I’m often cut into triangles and topped with mozzarella.",
-    "Lasagna/lasagne|I have layers of flat pasta and sauce.",
+    /last words|what did (he|hector|crumb|the judge) say|final words|whistle/,
+    /mirror|reflection|green|beret/,
+    /record|whistl|song/,
+    /song|gramophone|record|photo|picture/,
   ],
   [
-    "I’m associated with Japan.",
-    "Sushi|My vinegared rice is often wrapped in seaweed.",
-    "Ramen|I’m served as noodles in a bowl of broth.",
+    /button|icing|buttercream/,
+    /mirror|reflection|button/,
+    /photo|picture|timer|camera|flash/,
+    /timer|shutter|ticking/,
   ],
-]);
-export const normalize = (s: string) =>
-  s
-    .toLowerCase()
-    .trim()
-    .replace(/^(a|an|the) /, "")
-    .replace(/[^a-z0-9]/g, "");
-export function match(s: string) {
-  return deck.find((c) =>
-    [c.name, ...c.aliases].some((n) => normalize(n) === normalize(s)),
-  )?.name;
-}
-export function pick<T>(pool: T[]) {
-  return pool[Math.floor(Math.random() * pool.length)];
-}
-export function guess(clues: string[], used: string[]) {
-  return pick(
-    deck.filter(
-      (c) => !used.includes(c.name) && clues.every((v, i) => v === c.clues[i]),
-    ),
-  ).name;
-}
-
-// The opponent sees only the remaining candidates, never the secret.
-export function ask(pool: Card[]) {
-  const prompts: Record<string, string> = {
-    [animal]: "Is it an animal?",
-    [place]: "Is it a city?",
-    [food]: "Is it a food?",
-    [object]: "Is it a manufactured object?",
-    "I spend much of my life in the ocean.": "Does it live in the ocean?",
-    "I breathe air through a blowhole.": "Does it breathe through a blowhole?",
-    "I’m a big cat.": "Is it a big cat?",
-    "I’m a European capital.": "Is it a European capital?",
-    "My landmarks include a famous arch.": "Is it Paris or Rome?",
-    "I’m in Brazil.": "Is it in Brazil?",
-    "I’m used to make music.": "Is it a musical instrument?",
-    "I have strings.": "Does it have strings?",
-    "I usually have two wheels.": "Does it usually have two wheels?",
-    "I’m a fruit.": "Is it a fruit?",
-    "I have a single large stone.": "Does it have one large pit?",
-    "I’m associated with Italy.": "Is it an Italian dish?",
-  };
-  for (const [trait, text] of Object.entries(prompts)) {
-    const yes = pool.filter((c) => c.clues.includes(trait));
-    if (yes.length && yes.length < pool.length)
-      return { text, yes, no: pool.filter((c) => !yes.includes(c)), name: "" };
-  }
-  const name = pool[0].name;
-  const article =
-    pool[0].clues[0] === place ||
-    ["Pizza", "Lasagna", "Sushi", "Ramen"].includes(name)
-      ? ""
-      : /^[aeiou]/i.test(name)
-        ? "an "
-        : "a ";
+];
+export const endings = [
+  "Mabel rolled her trolley to the table to silence Hector before he published her packet recipe. Pip’s flash caught her red glasses above the duck. She even knew about the icing under its wing.",
+  "Basil left his luminous cuffs pinned to the curtain and slipped behind the mirror to save his act. Dot saw the blow reflected in the glass. Purple silk snagged on the way back.",
+  "Dot left a recording on the balcony and came down to avenge Pickles. The song skipped, the balcony was empty and Mabel heard Hector address Dot by name.",
+  "Pip set the camera timer and left his post to save his job. The flash caught him mid-swing. On his way back he lost a uniform button in the cake.",
+];
+export function build(k: number) {
   return {
-    text:
-      "Is it " +
-      article +
-      (pool[0].clues[0] === place ? name : name.toLowerCase()) +
-      "?",
-    name,
-    yes: pool.slice(0, 1),
-    no: pool.slice(1),
+    k,
+    people: cast.map((c, i) => ({
+      ...c,
+      lines: scripts[k][i],
+      key: keys[k][i],
+    })),
   };
+}
+const nudges = [
+  [
+    "Someone ought to check under the duck’s wing before the icing sets.",
+    "A mirror never forgets a costume. Ask about the reflection.",
+    "Pickles can do the noise again. Name the bird and I’ll oblige.",
+    "We call the original strip a negative, sir. Much sharper than the print.",
+  ],
+  [
+    "If you’re trying to place a magician, start with what he wears on his wrists. Those cuffs.",
+    "I object to this fascination with my mirror. It has a perfectly ordinary hinge.",
+    "You’re looking straight at the stage. Try looking in the mirror instead.",
+    "A tailor could tell you whether that purple stuff is silk.",
+  ],
+  [
+    "Ask me his last words, love. I’ve got a good ear under this hat.",
+    "Colour matters, detective. Particularly green.",
+    "You want to know about that song, don’t you?",
+    "Have a look behind the cage. There’s a gramophone.",
+  ],
+  [
+    "Ask about that button before I send the cake out.",
+    "I recommend counting buttons. A surprisingly revealing exercise.",
+    "The trick is in the timing. Ask me about the photo.",
+    "If you’re asking about the timer, I can explain.",
+  ],
+];
+const flavor = [
+  "That trolley has three good wheels and one aspiring opera singer. I keep it beside the judges’ table.",
+  "The blackout was scheduled. Six seconds, precisely. My cue to produce a rabbit, not a corpse.",
+  "Pickles knows two tunes and the hotel manager’s private opinion of tourists. The cage is on the balcony.",
+  "Service door goes to the pantry. I had the only key to the corridor, but anyone in the ballroom could reach the table.",
+];
+export function answer(
+  game: ReturnType<typeof build>,
+  i: number,
+  raw: string,
+  previous = "",
+) {
+  const c = game.people[i],
+    [alibi, saw, detail] = c.lines;
+  const t = raw.toLowerCase().replace(/[’']/g, "").trim();
+  if (
+    /^(tell me more|more|go on|explain|elaborate|and then|what else|continue|how so|why)[ ?. !]*$/.test(
+      t,
+    ) &&
+    previous
+  )
+    return previous === saw
+      ? nudges[game.k][i]
+      : previous === c.motive
+        ? c.secret
+        : previous === detail
+          ? alibi
+          : saw;
+  if (c.key.test(t)) return detail;
+  if (
+    /what.*(see|hear)|did you (see|hear)|who (was|did|came)|can you describe/.test(
+      t,
+    )
+  )
+    return saw;
+  if (
+    /^(hi|hey|hello|good evening)\b|your name|your job|about yourself|who are you/.test(
+      t,
+    )
+  )
+    return c.job + ". " + c.intro;
+  if (
+    /what.*(duck|weapon)|how did (he|hector) die/.test(t) &&
+    !/(see|hear|saw|notice|under)/.test(t)
+  )
+    return [
+      "Solid brass, love. Heavy enough to flatten a wedding cake.",
+      "The Golden Duck. A prize of astonishing weight and negligible taste.",
+      "Brass duck. Not a relative, before you ask.",
+      "Golden Duck trophy, sir. Brass underneath. I polish it.",
+    ][i];
+  if (
+    [
+      /trolley|cake|dessert|custard|rum|kitchen/,
+      /trick|rabbit|\bhat\b|show|stage/,
+      /bird|canary|cage|pickles/,
+      /door|key|corridor|pantry/,
+    ][i].test(t) &&
+    !/(see|saw|hear|where|when|alibi)/.test(t)
+  )
+    return flavor[i];
+  const other = cast.findIndex((x) =>
+    t.split(/[^a-z]+/).includes(x.n.toLowerCase()),
+  );
+  if (other >= 0 && other !== i)
+    return (
+      [
+        "Mabel’s trolley has one wheel that sings.",
+        "Basil wears luminous cuffs for the blackout.",
+        "Dot usually watches from the balcony with Pickles.",
+        "Pip always sets up a camera by the door.",
+      ][other] +
+      " " +
+      saw
+    );
+  if (
+    /why|motive|hate|reason|revenge|grudge|relationship|argument|angry|upset|feel about|know hector/.test(
+      t,
+    )
+  )
+    return c.motive;
+  if (
+    /secret|hid(e|ing)|confess|lie|lying|truth|guilty|suspicious about you/.test(
+      t,
+    )
+  )
+    return c.secret;
+  if (
+    /did you (kill|murder|hit)|are you (the )?(killer|murderer)|you killed/.test(
+      t,
+    )
+  )
+    return c.deny;
+  if (
+    /where|alibi|doing|were you|9|nine|time|blackout|location|during|when|dark|prove/.test(
+      t,
+    )
+  )
+    return alibi;
+  if (
+    leads[i].test(t) ||
+    /see|saw|hear|notice|odd|strange|evidence|witness|clue|happen|duck|weapon|table|body|blood|murder|kill|suspect|who|death|suspicious|anything|hector|judge|room|light|sound/.test(
+      t,
+    )
+  )
+    return saw;
+  if (/hello|^hi\b|name|job|yourself|work/.test(t))
+    return c.job + ". " + c.intro;
+  return c.odd;
 }

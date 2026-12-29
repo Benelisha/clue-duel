@@ -5,11 +5,11 @@ const html = (await readFile(file, "utf8"))
   .replaceAll('"/_expo/', '"./_expo/')
   .replace(
     /<title>.*?<\/title>/,
-    "<title>Clue Duel · Who am I?</title>",
+    "<title>Clue Duel · Death by Duck</title>",
   )
   .replace(
     "</head>",
-    '<link rel="icon" href="./icon.svg"><meta name="theme-color" content="#090910"></head>',
+    '<link rel="icon" href="./icon.svg"><meta name="theme-color" content="#141b20"></head>',
   );
 await writeFile(file, html);
 await writeFile("docs/.nojekyll", "");

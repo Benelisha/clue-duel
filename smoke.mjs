@@ -4,36 +4,41 @@ import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  p.setDefaultTimeout(9000);
-  await p.addInitScript(() => {
-    Math.random = () => 0.01;
-  });
+  p.setDefaultTimeout(7000);
+  p.on("pageerror", console.error);
+  await p.addInitScript(() => (Math.random = () => 0.01));
   await p.goto(process.argv[2] || "file://" + resolve("docs/index.html"));
-  const click = (name) => p.getByRole("button", { name, exact: true }).click();
-  const field = p.getByRole("textbox");
-  await field.fill("x".repeat(260));
-  assert.equal((await field.inputValue()).length, 250);
-  await field.fill("Tiger");
-  await click("Let AI guess");
-  for (const v of ["Yes", "No", "Yes", "Yes"]) {
-    assert.equal(await field.count(), 0);
-    assert.equal(await p.getByRole("button").count(), 2);
-    if (process.env.CAPTURE && (await p.getByText("Is it a big cat?").count()))
-      await p.screenshot({ path: "images/duel.png" });
-    await click(v);
+  const click = (name) => p.getByRole("button", { name }).first().click();
+  await p.getByRole("textbox").waitFor();
+  await p.waitForFunction(() =>
+    [...document.images].every((x) => x.naturalWidth > 0),
+  );
+  if (process.env.CAPTURE) await p.screenshot({ path: "images/mystery.png" });
+  await click(/Pip/);
+  await p.getByRole("textbox").fill("Show me the negative");
+  await click("Send");
+  await p.getByText(/red glasses/).waitFor();
+  await click(/Basil/);
+  assert.equal(await p.getByText(/red glasses/).count(), 0);
+  await p.reload();
+  await click(/Pip/);
+  await p.getByText(/red glasses/).waitFor();
+  for (const [suspect, outcome] of [
+    ["Mabel", "You win!"],
+    ["Dot", "You lose!"],
+  ]) {
+    await click(/Accuse/);
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: new RegExp(suspect) })
+      .click();
+    await click("Confirm accusation");
+    await p.getByText(outcome).waitFor();
+    await p.getByRole("dialog").getByText("New case").click();
   }
-  await p.getByText("You lose!").waitFor();
-  await click("Play again");
-  await field.fill("Mars");
-  await click("Let AI guess");
-  for (let i = 0; i < 6; i++) await click("No");
-  await p.getByText("You win!").waitFor();
-  await click("Play again");
-  await click("Play the original guessing duel");
-  await field.fill("Dolphin");
-  await click("Guess");
-  await p.getByText("You win!").waitFor();
-  console.log("Both modes passed");
+  console.log(
+    "Portraits, interviews, reload, both verdicts and restart passed",
+  );
 } finally {
   await browser.close();
 }

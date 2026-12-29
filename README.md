@@ -1,24 +1,27 @@
-# Clue Duel
+# Clue Duel · Death by Duck
 
-[Play against the computer](https://benelisha.github.io/clue-duel/)
+[Play the mystery](https://benelisha.github.io/clue-duel/)
 
-Pick a secret subject and give the AI six questions to identify it. For Tiger, answer Yes to “Is it an animal?” and No to “Does it live in the ocean?” Each response fills a tile. Green means Yes and gold means No. The score lasts until reload.
+A judge, a six-second blackout and a very heavy trophy. Interview four suspects in separate chats. Ask “What did you see?” and follow up on a detail in their answer. You get one accusation.
 
-<img src="images/duel.png" width="310" alt="The AI guesses Tiger after three yes or no questions">
+<img src="images/mystery.png" width="350" alt="The Grand Plume case file and four illustrated suspects above Mabel’s chat">
 
 ## How it works
 
-The local opponent filters 32 subjects using your responses. Only the referee compares direct guesses with your secret. You can enter up to 250 characters. Custom subjects outside the deck and its aliases always stump the opponent. The full deck is in game.ts.
+One random culprit selects a complete timeline before the first interview. The four timelines contain 16 character scripts. Each character has a motive, a secret, an alibi and evidence. The case and chat history survive a reload in the same browser tab when session storage is available.
 
-Select the original guessing duel to race the computer to a keyword across four clues. You guess first. After each miss the computer picks a remaining candidate that fits the revealed clues.
+The [dialogue prompt](AUTHORING.md) describes the AI-assisted writing process. ImageGen supplied the portraits. At play time the web app uses local keyword and phrase matching with a limited follow-up context. Unrecognized questions get an in-character redirect. All scripts are public in the bundle, so inspecting the code can spoil the solution.
 
-## Run locally
+## Development
 
-Use Node 24 and npm. No API keys or environment variables are required.
+Use Node 24 and npm. No keys or environment variables required.
 
 ```sh
 npm ci
 npm run web
+npm test
+npm run build
+node smoke.mjs
 ```
 
-Run npm test for type and clue checks. Run npm run build to regenerate docs for GitHub Pages, then node smoke.mjs with Chrome installed for a deterministic win, replay and loss. Edit game.ts to add cards.
+The Chrome smoke test uses the exported site. GitHub Pages serves docs from main. Run the build after changing scripts, styles or portraits.
