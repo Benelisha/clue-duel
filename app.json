@@ -1,0 +1,9 @@
+{
+  "expo": {
+    "name": "Clue Duel",
+    "slug": "clue-duel",
+    "version": "2.0.0",
+    "userInterfaceStyle": "dark",
+    "web": { "bundler": "metro", "output": "single" }
+  }
+}

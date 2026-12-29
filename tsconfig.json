@@ -1,0 +1,9 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "lib": ["DOM", "ES2022"],
+    "resolveJsonModule": true
+  },
+  "include": ["index.tsx", "app/**/*.ts", "app/**/*.tsx"]
+}

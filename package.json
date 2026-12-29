@@ -1,0 +1,49 @@
+{
+  "name": "clue-duel",
+  "version": "1.0.0",
+  "description": "Guess the secret keyword before the AI",
+  "scripts": {
+    "start": "expo start",
+    "web": "expo start --web",
+    "build": "expo export --platform web --output-dir docs && node scripts/paths.mjs",
+    "test": "tsc --noEmit && node test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Benelisha/clue-duel.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/Benelisha/clue-duel/issues"
+  },
+  "homepage": "https://github.com/Benelisha/clue-duel#readme",
+  "dependencies": {
+    "@expo/metro-runtime": "~55.0.9",
+    "expo": "~55.0.15",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-native": "0.83.10",
+    "react-native-safe-area-context": "~5.6.2",
+    "react-native-svg": "15.15.3",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.2.0",
+    "esbuild": "^0.28.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "~5.9.3"
+  },
+  "overrides": {
+    "sharp": "^0.35.5",
+    "tar": "8.2.1",
+    "glob@13": "^14.0.6",
+    "minimatch@10": "^11.0.8",
+    "@expo/cli": {
+      "zod": "^4.6.6"
+    }
+  },
+  "private": true,
+  "main": "index.tsx"
+}
