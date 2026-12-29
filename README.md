@@ -1,20 +1,26 @@
-# Clue Duel · Death by Duck
+# Clue Duel · S.S. Alibi
 
-[Play the mystery](https://benelisha.github.io/clue-duel/)
+[Board the ship](https://benelisha.github.io/clue-duel/)
 
-A judge, a six-second blackout and a very heavy trophy. Interview four suspects in separate chats. Ask “What did you see?” and follow up on a detail in their answer. You get one accusation.
+Eight passengers. Four in the room. One accusation. Interview the four suspects, trace the previous 24 hours and decide whose story falls apart.
 
-<img src="images/mystery.png" width="350" alt="The Grand Plume case file and four illustrated suspects above Mabel’s chat">
+<img src="images/voyage.png" width="350" alt="The Silent Bid aboard S.S. Alibi with four illustrated suspects and an interview box">
 
-## How it works
+## Try an interview
 
-One random culprit selects a complete timeline before the first interview. The four timelines contain 16 character scripts. Each character has a motive, a secret, an alibi and evidence. The case and chat history survive a reload in the same browser tab when session storage is available.
+Ask “Where were you at 19:30?” Then try “Who was with you?” and “Can you prove it?” Compare the answers in a second chat. Ask about the passenger manifest, floor plan, receipts and unusual objects. If someone changes their story, try “I don’t believe you” followed by “Tell me more.”
 
-The [dialogue prompt](AUTHORING.md) describes the AI-assisted writing process. ImageGen supplied the portraits. At play time the web app uses local keyword and phrase matching with a limited follow-up context. Unrecognized questions get an in-character redirect. All scripts are public in the bundle, so inspecting the code can spoil the solution.
+Use 24-hour ship time or AM/PM. Times refer to the most recent occurrence in the day ending at the murder. The game uses hourly memories and more precise events in the last hour. The round and conversations stay in session storage when available. Reload to resume or make an accusation and select New case to play again.
+
+## Behind the scenes
+
+[The knowledge file](knowledge.ts) contains twelve opening scenes, eight passenger profiles, twelve shared encounters, six witness clues, personal challenges, prior transactions and shipboard activities. [The engine](game.ts) picks a case before play, then reconstructs the same 192 hourly records from its saved choices. Some cases pair two interviewees for an earlier encounter. An earlier meeting alone never clears a suspect.
+
+The game combines authored dialogue and local phrase matching. It uses no live language model. Different rounds can share lines, and unusual questions can get a redirect. The web bundle contains spoilers. ImageGen supplied the portraits. See the [writing brief](AUTHORING.md).
 
 ## Development
 
-Use Node 24 and npm. No keys or environment variables required.
+Use Node 24 and npm. No keys required.
 
 ```sh
 npm ci
@@ -24,4 +30,4 @@ npm run build
 node smoke.mjs
 ```
 
-The Chrome smoke test uses the exported site. GitHub Pages serves docs from main. Run the build after changing scripts, styles or portraits.
+The test suite simulates 1,200 cases including hourly questions, matching witness accounts and culprit identification. The browser test requires Chrome. GitHub Pages serves docs from main. Rebuild after changing scripts, styles or portraits.

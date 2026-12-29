@@ -1,7 +1,7 @@
-# Dialogue refinement prompt
+# S.S. Alibi dialogue brief
 
-Write a playable comic whodunit in the Grand Plume ballroom. Preserve the six-second blackout, the brass trophy and the victim. Write four alternative timelines, one per culprit. For each timeline give every speaker an alibi, a surface observation, a nudge and a specific detail. Innocents can be embarrassed but must not fabricate evidence. Give the guilty speaker a plausible lie. One witness per timeline can identify the killer if asked the right precise question. Make the topic discoverable through ordinary conversation. Keep direct accusations inconclusive. Resolve the motive, opportunity and evidence in a short verdict.
+Write a comic whodunit aboard an eccentric cruise ship. Give each passenger a recognisable voice, an embarrassing truth, a reason to fear the victim and a distinctive possession. Refine responses into short spoken lines. When challenged, an innocent passenger offers a checkable explanation. A guilty passenger has a cover story with a small contradiction. Never have the culprit confess just because somebody asks.
 
-Refine the lines aloud. Mabel measures the world in desserts and calls people love. Basil performs every sentence for an imaginary audience. Dot is a terse protector of her canary. Pip is unfailingly polite and always calculating the tip. Keep answers short. Avoid shared catchphrases and generic detective exposition.
+Treat the room, victim, weapon, signal, passenger roles and time as fixed for the full interview. Keep venue-specific props out of unrelated cases. Expose one decisive sighting through a precise question. Scatter supporting evidence across a receipt, a floor plan, a sound and a physical trace. Give shared meetings a common object, complementary details and the same time. Keep the players’ view conversational.
 
-Check all four timelines against the final testimony. Keep facts in game.ts and run npm test before publishing. No player messages go to a model.
+Edit knowledge.ts and game.ts before publication. Run npm test and test in Chrome after rebuilding. Player messages never go to a remote model.

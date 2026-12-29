@@ -5,7 +5,7 @@ const html = (await readFile(file, "utf8"))
   .replaceAll('"/_expo/', '"./_expo/')
   .replace(
     /<title>.*?<\/title>/,
-    "<title>Clue Duel · Death by Duck</title>",
+    "<title>S.S. Alibi · A Clue Duel mystery</title>",
   )
   .replace(
     "</head>",

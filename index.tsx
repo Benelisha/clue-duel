@@ -1,18 +1,18 @@
 import { registerRootComponent } from "expo";
 import { useState, useEffect, useRef } from "react";
-import { answer, build, brief, cast, endings } from "./game";
+import { ask, build, roll, type Spec } from "./game";
 import "./style.css";
-type Message = { q: string; a: string };
-function fresh() {
+type Message = { q: string; a: string; topic: string; h: number };
+function fresh(prev?: Spec) {
   return {
-    k: Math.floor(Math.random() * 4),
-    logs: cast.map(() => [] as Message[]),
+    spec: roll(prev),
+    logs: [0, 1, 2, 3].map(() => [] as Message[]),
     accused: -1,
   };
 }
 function load() {
   try {
-    return JSON.parse(sessionStorage.getItem("plume1") || "null") || fresh();
+    return JSON.parse(sessionStorage.getItem("alibi3") || "null") || fresh();
   } catch {
     return fresh();
   }
@@ -26,14 +26,15 @@ function App() {
     [draft, type] = useState(""),
     [modal, show] = useState(""),
     [choice, choose] = useState(-1);
-  const game = build(state.k),
+  const game = build(state.spec),
+    { cast, brief, scene, time } = game,
     person = cast[i],
     thread = state.logs[i],
     over = state.accused >= 0;
   const chat = useRef<HTMLDivElement>(null);
   useEffect(() => {
     try {
-      sessionStorage.setItem("plume1", JSON.stringify(state));
+      sessionStorage.setItem("alibi3", JSON.stringify(state));
     } catch {}
   }, [state]);
   useEffect(() => {
@@ -43,15 +44,17 @@ function App() {
   function send(q: string) {
     q = q.trim();
     if (!q || over) return;
-    const a = answer(game, i, q, thread.at(-1)?.a);
+    const response = ask(game, i, q, thread.at(-1));
     save({
       ...state,
-      logs: state.logs.map((l, j) => (i === j ? [...l, { q, a }] : l)),
+      logs: state.logs.map((l, j) =>
+        i === j ? [...l, { q, ...response }] : l,
+      ),
     });
     type("");
   }
   function reset() {
-    save(fresh());
+    save(fresh(state.spec));
     select(0);
     type("");
     show("");
@@ -61,8 +64,8 @@ function App() {
     <main>
       <header>
         <div>
-          <small>THE GRAND PLUME　✦　CASE 01</small>
-          <h1>Death by Duck</h1>
+          <small>S.S. ALIBI　✦　{time}</small>
+          <h1>{scene.title}</h1>
         </div>
         <button className="paper" onClick={() => show("file")}>
           Case file
@@ -89,7 +92,7 @@ function App() {
               type("");
             }}
           >
-            <Face i={j} />
+            <Face i={cast[j].id} />
             <b>{c.n}</b>
             <small>{c.job}</small>
           </button>
@@ -98,12 +101,14 @@ function App() {
       <div className="chat" role="log" ref={chat}>
         {!thread.length && (
           <aside>
-            <strong>9:00 PM　 /　 BALLROOM</strong>
+            <strong>
+              {time}　 /　 {scene.venue.toUpperCase()}
+            </strong>
             {brief}
           </aside>
         )}
         <div className="them">
-          <Face i={i} />
+          <Face i={person.id} />
           <article>
             <b>{person.n}</b>
             {person.intro}
@@ -113,7 +118,7 @@ function App() {
           <section key={j}>
             <div className="me">{q}</div>
             <div className="them">
-              <Face i={i} />
+              <Face i={person.id} />
               <article>
                 <b>{person.n}</b>
                 {a}
@@ -126,8 +131,10 @@ function App() {
         <footer>
           <div className="chips">
             {(thread.length
-              ? ["Tell me more", "Your alibi?", "Any secrets?"]
-              : ["Where were you?", "What did you see?", "Why hate Hector?"]
+              ? thread.at(-1)!.h >= 0
+                ? ["Can you prove it?", "Next hour", "Earlier"]
+                : ["Tell me more", "Your motive?", "Any secrets?"]
+              : ["Where were you?", "What did you see?", "Who was with you?"]
             ).map((x) => (
               <button key={x} onClick={() => send(x)}>
                 {x}
@@ -145,7 +152,9 @@ function App() {
               value={draft}
               maxLength={250}
               onChange={(e) => type(e.target.value)}
-              placeholder={"Ask " + person.n + " anything…"}
+              placeholder={
+                "Ask " + person.n + " about " + game.tag(150).slice(0, 5) + "…"
+              }
             />
             <small>{draft.length}/250</small>
             <button disabled={!draft.trim()} aria-label="Send">
@@ -163,14 +172,19 @@ function App() {
           <div role="dialog" aria-modal="true">
             {modal === "file" ? (
               <>
-                <small>CONFIDENTIAL　 /　 01</small>
-                <h2>Death by Duck</h2>
+                <small>
+                  {time}　 /　 {scene.venue.toUpperCase()}
+                </small>
+                <h2>{scene.title}</h2>
                 <p>{brief}</p>
                 <p>
                   Switch portraits to interview each suspect privately. Follow
                   up on unusual details. People may lie about embarrassing
-                  secrets. Look for a witness who can place someone at the
-                  table.
+                  secrets. Ask about any time in the last 24 hours using ship
+                  time, for example “Where were you at{" "}
+                  {game.tag(150).slice(0, 5)}?” Follow up with “Who was with
+                  you?” or “Can you prove it?” Four other passengers were
+                  photographed in the crew lounge at the time of death.
                 </p>
                 <button className="gold" onClick={() => show("")}>
                   Back to interviews
@@ -179,13 +193,15 @@ function App() {
             ) : over ? (
               <>
                 <small>CASE CLOSED</small>
-                <h2>{state.accused === state.k ? "You win!" : "You lose!"}</h2>
-                <Face i={state.k} />
+                <h2>
+                  {state.accused === state.spec.k ? "You win!" : "You lose!"}
+                </h2>
+                <Face i={cast[state.spec.k].id} />
                 <p>
                   You accused {cast[state.accused].n}. The killer was{" "}
-                  {cast[state.k].n}.
+                  {cast[state.spec.k].n}.
                 </p>
-                <p>{endings[state.k]}</p>
+                <p>{game.ending}</p>
                 <button className="gold" onClick={reset}>
                   New case
                 </button>
@@ -194,7 +210,7 @@ function App() {
             ) : (
               <>
                 <small>ONE ACCUSATION ONLY</small>
-                <h2>Who killed Hector?</h2>
+                <h2>Who killed {scene.victim}?</h2>
                 {cast.map((c, j) => (
                   <button
                     className="line"
@@ -202,7 +218,7 @@ function App() {
                     aria-pressed={choice === j}
                     onClick={() => choose(j)}
                   >
-                    <Face i={j} />
+                    <Face i={cast[j].id} />
                     {c.n} · {c.job}
                   </button>
                 ))}

@@ -1,7 +1,7 @@
 {
   "name": "clue-duel",
   "version": "1.0.0",
-  "description": "Guess the secret keyword before the AI",
+  "description": "Investigate a murder aboard the S.S. Alibi",
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
