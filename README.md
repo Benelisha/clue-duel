@@ -2,13 +2,15 @@
 
 [Play against the computer](https://benelisha.github.io/clue-duel/)
 
-Guess the secret keyword before the AI does. You go first. For example, “I’m an animal” might lead you to try Shark. After a miss the AI takes a turn, then another clue appears if neither player solved it. Each round ends with a winner within four clues. The scoreboard lasts until reload.
+Pick a secret subject and give the AI six questions to identify it. For Tiger, answer Yes to “Is it an animal?” and No to “Does it live in the ocean?” Each response fills a tile. Green means Yes and gold means No. The score lasts until reload.
 
-<img src="images/duel.png" width="310" alt="Round two with three ocean animal clues and both players’ guesses">
+<img src="images/duel.png" width="310" alt="The AI guesses Tiger after three yes or no questions">
 
 ## How it works
 
-This standalone adaptation of Ask Doron keeps its Expo interface and animated SVG orb. The local deduction AI filters 32 cards by every visible clue, excludes both players’ misses and picks randomly among the remaining matches. It receives no secret answer. The last clue uniquely identifies each card. Guesses use normalized names and selected aliases, so try a name like NYC instead of a sentence. All cards are public in the browser bundle.
+The local opponent filters 32 subjects using your responses. Only the referee compares direct guesses with your secret. You can enter up to 250 characters. Custom subjects outside the deck and its aliases always stump the opponent. The full deck is in game.ts.
+
+Select the original guessing duel to race the computer to a keyword across four clues. You guess first. After each miss the computer picks a remaining candidate that fits the revealed clues.
 
 ## Run locally
 

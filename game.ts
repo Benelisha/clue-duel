@@ -129,3 +129,48 @@ export function guess(clues: string[], used: string[]) {
     ),
   ).name;
 }
+
+// The opponent sees only the remaining candidates, never the secret.
+export function ask(pool: Card[]) {
+  const prompts: Record<string, string> = {
+    [animal]: "Is it an animal?",
+    [place]: "Is it a city?",
+    [food]: "Is it a food?",
+    [object]: "Is it a manufactured object?",
+    "I spend much of my life in the ocean.": "Does it live in the ocean?",
+    "I breathe air through a blowhole.": "Does it breathe through a blowhole?",
+    "I’m a big cat.": "Is it a big cat?",
+    "I’m a European capital.": "Is it a European capital?",
+    "My landmarks include a famous arch.": "Is it Paris or Rome?",
+    "I’m in Brazil.": "Is it in Brazil?",
+    "I’m used to make music.": "Is it a musical instrument?",
+    "I have strings.": "Does it have strings?",
+    "I usually have two wheels.": "Does it usually have two wheels?",
+    "I’m a fruit.": "Is it a fruit?",
+    "I have a single large stone.": "Does it have one large pit?",
+    "I’m associated with Italy.": "Is it an Italian dish?",
+  };
+  for (const [trait, text] of Object.entries(prompts)) {
+    const yes = pool.filter((c) => c.clues.includes(trait));
+    if (yes.length && yes.length < pool.length)
+      return { text, yes, no: pool.filter((c) => !yes.includes(c)), name: "" };
+  }
+  const name = pool[0].name;
+  const article =
+    pool[0].clues[0] === place ||
+    ["Pizza", "Lasagna", "Sushi", "Ramen"].includes(name)
+      ? ""
+      : /^[aeiou]/i.test(name)
+        ? "an "
+        : "a ";
+  return {
+    text:
+      "Is it " +
+      article +
+      (pool[0].clues[0] === place ? name : name.toLowerCase()) +
+      "?",
+    name,
+    yes: pool.slice(0, 1),
+    no: pool.slice(1),
+  };
+}

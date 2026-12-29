@@ -11,47 +11,103 @@ import {
   Platform,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { Orb } from "./Orb";
-import { deck, match, normalize, guess, pick } from "./game";
-const mint = "#7cf6cf",
-  purple = "#c4afff",
-  muted = "#aaaabe";
+import { deck, ask, match, normalize, guess, pick } from "./game";
+const green = "#67d89b",
+  gold = "#f1c369",
+  gray = "#292d36",
+  ink = "#111418";
+function Button({
+  label,
+  on,
+  color = gray,
+}: {
+  label: string;
+  on: () => void;
+  color?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={on}
+      style={({ pressed }) => ({
+        flex: 1,
+        backgroundColor: color,
+        borderRadius: 7,
+        paddingVertical: 17,
+        opacity: pressed ? 0.65 : 1,
+      })}
+    >
+      <Text
+        style={[
+          s.bold,
+          { textAlign: "center", color: color === gray ? "white" : ink },
+        ]}
+      >
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
 function Game() {
-  const [card, setCard] = useState(() => pick(deck)),
-    [remaining, setRemaining] = useState(deck);
+  const [mode, modeTo] = useState<"setup" | "ask" | "duel">("setup");
+  const [secret, setSecret] = useState(""),
+    [pool, setPool] = useState(deck);
   const [score, setScore] = useState([0, 0]),
-    [history, setHistory] = useState<string[][]>([]),
+    [rows, setRows] = useState<{ text: string; mark: string }[]>([]),
     [value, setValue] = useState(""),
     [error, setError] = useState(""),
     [result, setResult] = useState("");
-  const clues = card.clues.slice(0, history.length + 1);
-  function submit() {
-    if (result) return;
-    const name = match(value) || value.trim();
-    if (!normalize(name)) return setError("Enter a keyword to guess.");
-    if (history.flat().some((x) => normalize(x) === normalize(name)))
-      return setError("Already guessed. Try another keyword.");
-    setError("");
-    setValue("");
-    const win = name === card.name;
-    const ai = win ? "" : guess(clues, [...history.flat(), name]);
-    if (win || ai === card.name) {
-      setResult(win ? "You win!" : "You lose!");
-      setScore(([a, b]) => (win ? [a + 1, b] : [a, b + 1]));
-    } else setHistory([...history, [name, ai]]);
+  const setup = mode === "setup",
+    ai = mode === "ask",
+    limit = ai || setup ? 6 : 4;
+  const q = ask(pool.length ? pool : deck);
+  const card = deck.find((c) => c.name === secret);
+  const input = !result && !ai;
+  function finish(win: boolean) {
+    setResult(win ? "You win!" : "You lose!");
+    setScore(([a, b]) => (win ? [a + 1, b] : [a, b + 1]));
   }
-  function next() {
-    const pool = (remaining.length === 1 ? deck : remaining).filter(
-      (x) => x !== card,
-    );
-    setRemaining(pool);
-    setCard(pick(pool));
-    setHistory([]);
+  function start(next: typeof mode, word = "") {
+    modeTo(next);
+    setSecret(word);
+    setRows([]);
+    setValue("");
+    setError("");
     setResult("");
+    setPool(deck);
+  }
+  function answer(yes: boolean) {
+    if (result) return;
+    if (q.name && yes !== (q.name === secret))
+      return setError("Check your secret and answer again.");
+    setError("");
+    const next = yes ? q.yes : q.no;
+    setRows([...rows, { text: q.text, mark: yes ? "YES" : "NO" }]);
+    if (q.name && yes) finish(false);
+    else if (!next.length || rows.length === limit - 1) finish(true);
+    else setPool(next);
+  }
+  function submit(raw = value) {
+    const word = match(raw) || raw.trim();
+    if (!word) return setError("Type a subject first.");
+    if (setup) return start("ask", word);
+    if (!card || result) return;
+    if (!normalize(word)) return setError("Enter a keyword.");
+    const used = rows.flatMap((r) => [r.text, r.mark]);
+    if (used.some((x) => normalize(x) === normalize(word)))
+      return setError("Already guessed. Try again.");
+    setValue("");
+    setError("");
+    const win = word === secret;
+    const bot = win
+      ? "—"
+      : guess(card.clues.slice(0, rows.length + 1), [...used, word]);
+    setRows([...rows, { text: word, mark: bot }]);
+    if (win || bot === secret) finish(win);
   }
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: "#0c0b16" }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: ink }}>
         <KeyboardAvoidingView
           style={{ flex: 1 }}
           behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -63,145 +119,210 @@ function Game() {
             <View
               style={{
                 width: "100%",
-                maxWidth: 540,
+                maxWidth: 500,
                 alignSelf: "center",
-                padding: 20,
+                padding: 18,
                 gap: 16,
               }}
             >
               <View style={[s.row, { justifyContent: "space-between" }]}>
-                <Text style={[s.bold, { fontSize: 22 }]}>
-                  Clue<Text style={{ color: purple }}> Duel</Text>
-                </Text>
-                <Text style={s.label}>
-                  ROUND {score[0] + score[1] + (result ? 0 : 1)}
-                </Text>
-              </View>
-              <View style={[s.row, { justifyContent: "space-around" }]}>
-                {["YOU", "AI"]
-                  .map((name, i) => (
-                    <View
-                      key={name}
-                      style={{ width: 80, alignItems: "center" }}
-                    >
-                      <Text style={[s.label, { color: i ? purple : mint }]}>
-                        {name}
-                      </Text>
-                      <Text style={s.title}>{score[i]}</Text>
-                    </View>
-                  ))
-                  .reduce((a, b) => (
-                    <>
-                      {a}
-                      <Orb compact busy={false} />
-                      {b}
-                    </>
-                  ))}
-              </View>
-              <View accessibilityLiveRegion="polite" style={{ gap: 8 }}>
-                <Text style={s.title}>{result || "Who am I?"}</Text>
-                <Text
-                  style={{
-                    color: result ? mint : muted,
-                    textAlign: "center",
-                    fontSize: 16,
-                  }}
-                >
-                  {result
-                    ? (result === "You win!" ? "You guessed " : "AI guessed ") +
-                      card.name +
-                      "!"
-                    : "Guess the secret word before the AI. You go first."}
-                </Text>
-              </View>
-              <View
-                style={{
-                  backgroundColor: "#1c192e",
-                  borderRadius: 22,
-                  padding: 18,
-                  gap: 14,
-                  borderWidth: 1,
-                  borderColor: "#393451",
-                }}
-              >
-                <Text style={[s.label, { color: purple }]}>
-                  CLUE {clues.length} / 4
-                </Text>
-                {clues.map((c, i) => (
-                  <View key={c} style={{ gap: 6 }}>
-                    <Text
-                      style={
-                        i === clues.length - 1
-                          ? [s.bold, { fontSize: 21, lineHeight: 28 }]
-                          : { color: "#d7d4e7", fontSize: 16 }
-                      }
-                    >
-                      {c}
-                    </Text>
-                    {history[i] && (
-                      <Text style={{ color: muted, lineHeight: 20 }}>
-                        × You · {history[i][0]} × AI · {history[i][1]}
-                      </Text>
-                    )}
-                  </View>
-                ))}
+                <Text style={s.label}>YOU {score[0]}</Text>
+                <Text style={[s.bold, { fontSize: 21 }]}>Clue Duel</Text>
+                <Text style={[s.label, { color: gold }]}>AI {score[1]}</Text>
               </View>
               <View style={s.row}>
-                {!result && (
+                {"MYSTERY".split("").map((l, i) => {
+                  const mark = rows[i]?.mark;
+                  const color = setup
+                    ? [green, gray, gold, gray, green, gray, green][i]
+                    : ai && mark
+                      ? mark === "YES"
+                        ? green
+                        : gold
+                      : mark
+                        ? green
+                        : gray;
+                  return (
+                    <View
+                      key={i}
+                      style={{
+                        flex: 1,
+                        aspectRatio: 1,
+                        backgroundColor: color,
+                        justifyContent: "center",
+                        borderRadius: 4,
+                      }}
+                    >
+                      <Text
+                        style={[
+                          s.title,
+                          {
+                            fontSize: 22,
+                            color: color === gray ? "white" : ink,
+                          },
+                        ]}
+                      >
+                        {l}
+                      </Text>
+                    </View>
+                  );
+                })}
+              </View>
+              {setup ? (
+                <>
+                  <Text style={s.title}>Pick a secret subject</Text>
+                  <Text style={s.note}>
+                    Give the AI six yes-or-no questions to guess it. Choose a
+                    known subject for a fair match.
+                  </Text>
+                  <View style={s.row}>
+                    {["Tiger", "Paris", "Guitar", "Pizza"].map((v) => (
+                      <Button key={v} label={v} on={() => submit(v)} />
+                    ))}
+                  </View>
+                  <Text style={s.note}>
+                    Or type your own. The AI knows 32 subjects.
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Text style={[s.label, { textAlign: "center" }]}>
+                    {result
+                      ? "ROUND OVER"
+                      : (ai ? "AI ASKS" : "YOUR GUESS") +
+                        "   " +
+                        (rows.length + 1) +
+                        " / " +
+                        limit}
+                  </Text>
+                  <Text accessibilityLiveRegion="polite" style={s.title}>
+                    {result || (ai ? q.text : card?.clues[rows.length])}
+                  </Text>
+                  {(ai || result) && (
+                    <Text selectable style={s.note}>
+                      {result ? "Answer" : "Your secret"} · {secret}
+                    </Text>
+                  )}
+                  {!ai && <Text style={s.note}>Your guesses / AI guesses</Text>}
+                  <View style={{ gap: 6 }}>
+                    {Array.from({ length: limit }, (_, i) => {
+                      const row = rows[i],
+                        active = i === rows.length && !result;
+                      return (
+                        <View
+                          key={i}
+                          style={[s.row, { alignItems: "stretch" }]}
+                        >
+                          <View
+                            style={[
+                              s.tile,
+                              {
+                                flex: ai ? 4 : 1,
+                                borderColor: active ? "#a0a9bb" : "#373d47",
+                              },
+                            ]}
+                          >
+                            <Text style={s.cell}>
+                              {row?.text || (active ? "•••" : "")}
+                            </Text>
+                          </View>
+                          <View
+                            style={[
+                              s.tile,
+                              {
+                                flex: 1,
+                                backgroundColor: row
+                                  ? ai
+                                    ? row.mark === "YES"
+                                      ? green
+                                      : gold
+                                    : gray
+                                  : "transparent",
+                              },
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                s.cell,
+                                {
+                                  fontWeight: "800",
+                                  color: ai ? ink : "white",
+                                },
+                              ]}
+                            >
+                              {row?.mark}
+                            </Text>
+                          </View>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+              {error && <Text style={[s.note, { color: gold }]}>{error}</Text>}
+              {input && (
+                <>
                   <TextInput
-                    accessibilityLabel="Your guess"
-                    style={{
-                      flex: 1,
-                      fontSize: 16,
-                      color: "white",
-                      backgroundColor: "#141222",
-                      borderWidth: 1,
-                      borderColor: "#504866",
-                      paddingHorizontal: 16,
-                      height: 56,
-                      borderRadius: 16,
-                    }}
-                    placeholder="Type a keyword…"
-                    placeholderTextColor={muted}
+                    accessibilityLabel={setup ? "Secret subject" : "Your guess"}
+                    style={[
+                      s.tile,
+                      {
+                        color: "white",
+                        fontSize: 17,
+                        padding: 14,
+                        backgroundColor: "#1c2027",
+                      },
+                    ]}
+                    placeholder={
+                      setup ? "Enter a subject…" : "Enter your guess…"
+                    }
+                    placeholderTextColor="#abb1bd"
                     value={value}
-                    maxLength={36}
+                    maxLength={250}
                     onChangeText={(v) => {
                       setError("");
                       setValue(v);
                     }}
                     returnKeyType="go"
-                    onSubmitEditing={submit}
+                    onSubmitEditing={() => submit()}
                   />
-                )}
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={result ? next : submit}
-                  style={({ pressed }) => ({
-                    flex: result ? 1 : undefined,
-                    backgroundColor: pressed ? "white" : mint,
-                    borderRadius: 16,
-                    paddingHorizontal: 20,
-                    height: 56,
-                    justifyContent: "center",
-                  })}
-                >
                   <Text
-                    style={[s.bold, { textAlign: "center", color: "#10231f" }]}
+                    style={[s.note, { textAlign: "right", marginTop: -12 }]}
                   >
-                    {result ? "Play again" : "Guess →"}
+                    {value.length} / 250
                   </Text>
-                </Pressable>
-              </View>
-              <Text
-                style={{
-                  color: error ? "#ffaeaf" : muted,
-                  textAlign: "center",
-                  lineHeight: 20,
-                }}
-              >
-                {error ||
-                  "After each miss, the AI guesses from the same clues.\nFirst correct guess wins the round."}
-              </Text>
+                  <View style={s.row}>
+                    <Button
+                      color={green}
+                      label={setup ? "Let AI guess" : "Guess"}
+                      on={() => submit()}
+                    />
+                  </View>
+                  {setup && (
+                    <View style={s.row}>
+                      <Button
+                        label="Play the original guessing duel"
+                        on={() => start("duel", pick(deck).name)}
+                      />
+                    </View>
+                  )}
+                </>
+              )}
+              {ai && !result && (
+                <View style={s.row}>
+                  <Button color={green} label="Yes" on={() => answer(true)} />
+                  <Button color={gold} label="No" on={() => answer(false)} />
+                </View>
+              )}
+              {result && (
+                <View style={s.row}>
+                  <Button
+                    color={green}
+                    label="Play again"
+                    on={() => start("setup")}
+                  />
+                </View>
+              )}
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -210,12 +331,22 @@ function Game() {
   );
 }
 const s = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  bold: { fontWeight: "700", fontSize: 16, color: "white" },
-  label: { fontSize: 12, letterSpacing: 2, fontWeight: "700", color: muted },
+  row: { flexDirection: "row", alignItems: "center", gap: 6 },
+  tile: {
+    borderWidth: 1.5,
+    borderColor: "#373d47",
+    borderRadius: 5,
+    minHeight: 40,
+    padding: 7,
+    justifyContent: "center",
+  },
+  cell: { fontSize: 15, color: "white", textAlign: "center" },
+  note: { color: "#bcc2cc", textAlign: "center", lineHeight: 21, fontSize: 15 },
+  bold: { fontWeight: "800", fontSize: 16, color: "white" },
+  label: { fontSize: 14, letterSpacing: 2, fontWeight: "800", color: green },
   title: {
     fontWeight: "800",
-    fontSize: 36,
+    fontSize: 28,
     textAlign: "center",
     color: "white",
   },

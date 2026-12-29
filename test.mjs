@@ -17,3 +17,13 @@ for (const card of deck) {
   }
 }
 console.log(deck.length, "cards passed");
+import { ask } from "./game.ts";
+for (const secret of deck) {
+  let pool = deck;
+  for (let turn = 1; ; turn++) {
+    assert(turn <= 7);
+    const q = ask(pool);
+    if (q.name === secret.name) break;
+    pool = q.yes.includes(secret) ? q.yes : q.no;
+  }
+}
